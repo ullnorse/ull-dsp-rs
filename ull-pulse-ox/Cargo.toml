@@ -1,0 +1,21 @@
+[package]
+name = "ull-pulse-ox"
+version = "0.1.0"
+edition.workspace = true
+description = "no_std heart rate and SpO2 estimation from PPG samples"
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+rust-version = "1.85"
+categories = ["embedded", "no-std"]
+keywords = ["ppg", "heart-rate", "spo2", "max30101"]
+
+[lints]
+workspace = true
+
+[dependencies]
+defmt = { version = "1.0", optional = true }
+
+[features]
+default = []
+defmt = ["dep:defmt"]
