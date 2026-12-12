@@ -11,25 +11,27 @@ developed and tested against recorded data.
 |---|---|---|---|
 | [`ull-pulse-ox`](ull-pulse-ox) | red and IR PPG samples at a known rate | heart rate, SpO2 | skeleton |
 
-## Where this fits
+## The `ull` Stack
+
+`ull-dsp-rs` defines its own input types and never imports a driver crate, so one
+algorithm serves every sensor that produces the same signal (MAX30101, MAX30102,
+MAX86150, …); the app in a platform repo such as
+[ull-esp-rs](https://github.com/ullnorse/ull-esp-rs) reads the driver and passes
+plain samples in.
 
 ```text
-ull-esp-rs (or another platform repo)   platform → board → app
-        │                    │
-        ▼                    ▼
-ull-drivers-rs          ull-dsp-rs
-chip drivers,           signal processing,
-embedded-hal only       no driver or HAL dependency
+write once ──► cargo sim (jumperwire.dev) ──► jumperwire test ──► cargo run (espflash) ──► ull-fleet-rs
 ```
 
-- **[ull-drivers-rs](https://github.com/ullnorse/ull-drivers-rs)** reads the
-  chip, for example raw red/IR samples from `ull-max30101`.
-- **ull-dsp-rs** turns samples into results. It defines its own input types
-  and never imports a driver crate, so one algorithm serves every sensor that
-  produces the same kind of signal (MAX30101, MAX30102, MAX86150, …).
-- **The app** in a platform repo such as
-  [ull-esp-rs](https://github.com/ullnorse/ull-esp-rs) connects the two:
-  read the driver, convert its samples, pass them in.
+| Layer | Project | Role |
+|---|---|---|
+| Drivers | [`ull-drivers-rs`](https://github.com/ullnorse/ull-drivers-rs) | 9 `no_std` `embedded-hal-async` 1.0 sensor & display crates on crates.io (`0.1`) |
+| Signal DSP | **`ull-dsp-rs`** (this repo) | Pure `no_std` signal processing (zero HAL or driver dependencies) |
+| ESP32 platform & BSPs | [`ull-esp-rs`](https://github.com/ullnorse/ull-esp-rs) | `ull-esp-core`, `ull-esp-platform`, and board crates (`c3-supermini`, `s3-devkitc`, `pocket`, `devkit-v1`) on crates.io (`0.1`); `cargo {c3,c6,s3}-sim` and `cargo {c3,c6,s3}-run` run the same ELF |
+| Hardware & app logic | [`ull-pocket`](https://github.com/ullnorse/ull-pocket) | Open-hardware ESP32-C6 pocket environment meter (KiCad + `pocket-logic`/`pocket-ui`) |
+| Fleet & OTA | [`ull-fleet-rs`](https://github.com/ullnorse/ull-fleet-rs) | Self-hosted fleet telemetry + Ed25519-signed OTA server & Leptos UI |
+| Serial tool | [`rustcom`](https://github.com/ullnorse/rustcom) | Cross-platform graphical serial terminal |
+| Simulator | [`jumperwire.dev`](https://jumperwire.dev) | Browser & CLI ESP32-C3/C6/S3 + analog circuit simulator (`cargo sim` & `jumperwire test`) |
 
 ## Layout
 
